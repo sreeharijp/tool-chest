@@ -222,7 +222,7 @@ export function mountHubChrome({ root = '.', active = 'hub', includeApiBar = tru
               <div class="hub-api-bar-inner">
                 <span class="hub-api-label">Worker URL</span>
                 <input id="hubWorkerUrlInput" type="url" class="hub-input hub-input-mono hub-api-url"
-                  placeholder="https://tool-chest-api.your-subdomain.workers.dev"
+                  placeholder="https://tool-chest-api.ath--ools.workers.dev"
                   value="${escapeAttr(state.workerUrl)}"
                   aria-label="Cloudflare Worker base URL">
                 <input id="hubApiKeyInput" type="password" class="hub-input hub-input-mono hub-api-key"

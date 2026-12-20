@@ -7,8 +7,8 @@
   },
   "servers": [
     {
-      "url": "https://your-worker.your-subdomain.workers.dev",
-      "description": "Replace with your deployed Cloudflare Worker URL"
+      "url": "https://tool-chest-api.ath--ools.workers.dev",
+      "description": "Live Cloudflare Worker edge API"
     }
   ],
   "components": {

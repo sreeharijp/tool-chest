@@ -10,7 +10,7 @@ const endpointsMount = document.getElementById('endpointsMount');
 
 function getDisplayBase() {
   const { workerUrl } = getHubState();
-  return workerUrl || 'https://your-worker.your-subdomain.workers.dev';
+  return workerUrl || 'https://tool-chest-api.ath--ools.workers.dev';
 }
 
 function getDisplayKey() {
