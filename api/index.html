@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" data-hub-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Documentation — Tool Chest</title>
+  <meta name="description" content="OpenAPI 3.1 documentation and live curl, JavaScript, and Python snippets for the Tool Chest Cloudflare Workers JSON API.">
+  <meta name="robots" content="index, follow">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="../assets/hub.css">
+</head>
+<body class="hub-body">
+  <div id="hubNavMount"></div>
+
+  <main class="hub-container tool-main">
+    <div class="tool-header">
+      <h1>Edge JSON API Documentation</h1>
+      <p>
+        Every client-side utility has a matching stateless <code>POST /v1/*</code> Cloudflare Worker endpoint for apps, CI pipelines, and AI agents.
+        Snippets below automatically reflect the <strong>Worker Base URL</strong> and <strong>API key</strong> saved in your top bar.
+      </p>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <a class="hub-btn hub-btn-primary" href="../openapi.json">Download openapi.json (3.1)</a>
+        <a class="hub-btn" href="../">Back to Hub</a>
+      </div>
+    </div>
+
+    <section class="tool-panel" style="margin-bottom:16px">
+      <h2>Authentication, Rate-Limit &amp; Metering Headers</h2>
+      <div class="hub-table-wrap">
+        <table class="hub-table">
+          <thead>
+            <tr><th>Header</th><th>Direction</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Authorization: Bearer &lt;key&gt;</code></td><td>Request</td><td>Required on metered <code>POST /v1/*</code> routes (health check is public).</td></tr>
+            <tr><td><code>X-RateLimit-Limit</code></td><td>Response</td><td>Per-minute request quota assigned to the API key plan.</td></tr>
+            <tr><td><code>X-RateLimit-Remaining</code></td><td>Response</td><td>Remaining requests inside the active rolling window.</td></tr>
+            <tr><td><code>X-RateLimit-Reset</code></td><td>Response</td><td>UTC epoch seconds when the rate-limit bucket resets.</td></tr>
+            <tr><td><code>X-Credits-Used</code></td><td>Response</td><td>Compute units deducted for the call.</td></tr>
+            <tr><td><code>X-Request-Id</code></td><td>Response</td><td>Correlation ID for metering logs and support debugging.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="hub-notice" style="margin-bottom:0">
+        <strong>Security Note:</strong> Free browser tools run 100% locally and never require an API key. For production deployments, restrict <code>ALLOWED_ORIGINS</code> in <code>worker/wrangler.toml</code> instead of using wildcard CORS, and keep metered keys server-side (never hardcoded in static GitHub Pages files).
+      </div>
+    </section>
+
+    <div id="endpointsMount" style="display:flex;flex-direction:column;gap:16px"></div>
+  </main>
+
+  <div id="hubFooterMount"></div>
+
+  <script type="module" src="./api.js"></script>
+</body>
+</html>

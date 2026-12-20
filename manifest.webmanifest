@@ -1,0 +1,17 @@
+{
+  "name": "Tool Chest",
+  "short_name": "Tool Chest",
+  "description": "A set of tools I cocreated with Gemini for my personal use, shared for anyone who finds it useful.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#eef2f6",
+  "theme_color": "#1f3b57",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

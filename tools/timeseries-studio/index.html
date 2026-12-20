@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en" data-ui-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSV Studio — Free Online CSV Plotter &amp; Multi-Axis Graph Tool | Tool Chest</title>
+  <meta name="description" content="Visualize any time-series CSV file online for free. Plot multiple columns on independent Y-axes with custom colors, line styles, zoom &amp; pan, A/B delta pinning, moving averages, and high-DPI PNG/SVG export. 100% client-side and private.">
+  <meta name="keywords" content="csv time series plotter, online csv graph tool, visualize csv online, multi axis chart generator, time series viewer, csv to chart, sensor data plotter, energy meter csv viewer, telemetry graph tool, png svg chart export">
+  <meta name="author" content="Tool Chest">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#1f3b57">
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tool Chest">
+  <meta property="og:title" content="CSV Studio — Free Online CSV Plotter">
+  <meta property="og:description" content="Drop any CSV time-series dataset to plot customizable multi-axis graphs with A/B delta pinning, independent Y-axis scaling, and 300/600 DPI PNG &amp; SVG export — zero uploads required.">
+  <meta property="og:image" content="og-image.svg">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CSV Studio — Online CSV Plotter">
+  <meta name="twitter:description" content="Generic multi-axis CSV time-series viewer with custom colors, configurable graph parameters, A/B delta pinning, and high-DPI export. Runs 100% in your browser.">
+  <meta name="twitter:image" content="og-image.svg">
+
+  <link rel="canonical" href="https://example.com/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="../../assets/hub.css">
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Structured Data (JSON-LD) for Search Engines -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "CSV Studio",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (Web Browser)",
+    "browserRequirements": "Requires JavaScript and HTML5 Canvas",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "Free, privacy-first online web tool to render, configure, inspect, and export multi-axis time-series CSV data directly in the browser with custom colors, scaling, and A/B delta pinning.",
+    "featureList": [
+      "Generic CSV, TSV, semicolon, and pipe-delimited time-series parsing",
+      "Auto-detection of ISO 8601, DMY/MDY, time-only, Unix epoch, and numeric X-axis formats",
+      "Up to 4 independent configurable Y-axes in unified overlay or stacked subplot layout",
+      "Custom series colors, line styles, widths, chart types (line, area, step, scatter), and moving averages",
+      "Interactive hover crosshair, snap-to-sample tooltips, and A/B delta pinning",
+      "Mouse-wheel zoom independently over each Y-axis or X time scale, plus drag-to-zoom",
+      "High-DPI PNG (150/300/600 DPI) and vector SVG export with embedded A/B summary table",
+      "100% client-side processing with no server uploads"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Is my CSV data uploaded to a server?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. CSV Studio parses, analyzes, and renders your CSV data 100% client-side in your web browser. Your files never leave your device."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What CSV timestamp formats are supported?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The tool automatically detects ISO 8601 timestamps, YYYY-MM-DD HH:MM:SS, DD/MM/YYYY, MM/DD/YYYY, time-only HH:MM:SS, Unix epochs (seconds, milliseconds, microseconds), numeric elapsed time, and row index fallback."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I plot columns with different units and scales on the same chart?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. You can assign each column to one of up to 4 independent Y-axes (Left Y, Right Y1, Right Y2, Right Y3) in either unified multi-axis mode or stacked subplot mode. Every axis has its own color, label, auto/manual min-max scale, and optional log scale."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I measure the difference between two timestamps?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Left-click anywhere on the graph to pin Point A, and left-click a second spot to pin Point B. The tool calculates Δt and the exact delta (B − A) for every visible series, and can include the summary table inside exported PNG images."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <div id="hubNavMount"></div>
+  <div class="app-shell" id="appShell">
+    <!-- Single Calm Primary Toolbar -->
+    <header class="topbar">
+      <div class="toolbar-group">
+        <input type="file" id="csvFileInput" accept=".csv,.tsv,.txt,text/csv" hidden>
+        <input type="file" id="presetFileInput" accept=".json,application/json" hidden>
+
+        <button type="button" class="btn btn-primary" id="openCsvBtn" title="Open a local CSV/TSV file">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Open CSV
+        </button>
+
+        <button type="button" class="btn" id="pasteCsvBtn" title="Paste raw CSV text directly">
+          Paste
+        </button>
+
+        <div class="select-wrap">
+          <label for="demoSelect" class="sr-only">Load sample dataset</label>
+          <select id="demoSelect" class="control-select" title="Load demo dataset">
+            <option value="" disabled>Demo…</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="toolbar-group">
+        <label for="timePresetSelect" class="sr-only">Time window</label>
+        <select id="timePresetSelect" class="control-select control-select-sm" title="Time window">
+          <option value="all">All</option>
+          <option value="pct:0.5">Last 50%</option>
+          <option value="pct:0.25">Last 25%</option>
+          <option value="pct:0.1">Last 10%</option>
+          <option value="60">1 min</option>
+          <option value="300">5 min</option>
+          <option value="900">15 min</option>
+          <option value="1800" selected>30 min</option>
+          <option value="3600">1 hour</option>
+          <option value="7200">2 hours</option>
+          <option value="21600">6 hours</option>
+          <option value="86400">24 hours</option>
+        </select>
+
+        <div class="segmented" role="group" aria-label="Plot layout mode">
+          <button type="button" class="seg-btn active" data-layout="unified" id="layoutUnifiedBtn" title="Unified multi-axis overlay">Unified</button>
+          <button type="button" class="seg-btn" data-layout="stacked" id="layoutStackedBtn" title="Stacked synchronized subplots">Stacked</button>
+        </div>
+
+        <button type="button" class="btn btn-sm" id="toggleScalesBtn" aria-expanded="false" title="Show/hide Y-axis scaling and pan controls">Scales</button>
+
+        <div class="topbar-divider"></div>
+
+        <select id="exportDpiSelect" class="control-select control-select-sm" title="Export PNG resolution">
+          <option value="1">150 DPI</option>
+          <option value="2" selected>300 DPI</option>
+          <option value="4">600 DPI</option>
+        </select>
+
+        <button type="button" class="btn btn-export" id="exportPngBtn" title="Download high-DPI PNG image">
+          Export PNG
+        </button>
+
+        <button type="button" class="btn btn-sm" id="exportSvgBtn" title="Download vector SVG image">
+          SVG
+        </button>
+
+        <button type="button" class="btn btn-icon" id="toggleSidebarBtn" title="Show/Hide configuration panel" aria-label="Toggle configuration panel" aria-expanded="true">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+        </button>
+
+        <!-- Hidden synced mirror for theme state compatibility -->
+        <select id="quickThemeSelect" hidden aria-hidden="true">
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="paper">Paper</option>
+          <option value="slate">Slate</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- Collapsible Fine Controls (Window, Pan, Grid, Pins, Y-Scales) -->
+    <div id="secondaryControlsWrap" class="secondary-controls" hidden>
+      <section class="toolbar" aria-label="Time window and view controls">
+        <div class="toolbar-group">
+          <label for="customHoursInput" class="tb-label">Hours</label>
+          <input type="number" id="customHoursInput" class="control-input input-xs" min="0.01" step="0.25" value="0.5" title="Custom time window duration in hours">
+        </div>
+
+        <div class="toolbar-group toolbar-pan">
+          <span class="tb-label">Pan</span>
+          <button type="button" class="btn btn-xs" id="panLeftBtn" title="Pan backward">◀</button>
+          <input type="range" id="panSlider" class="pan-slider" min="0" max="100" step="0.1" value="100" aria-label="Time window pan slider">
+          <button type="button" class="btn btn-xs" id="panRightBtn" title="Pan forward">▶</button>
+          <button type="button" class="btn btn-xs" id="jumpLatestBtn" title="Jump to latest data">Latest</button>
+        </div>
+
+        <div class="toolbar-group">
+          <label class="tb-check" title="Toggle gridlines (Shortcut: G)">
+            <input type="checkbox" id="quickGridChk" checked>
+            <span>Grid</span>
+          </label>
+          <label class="tb-check" title="Toggle sample markers (Shortcut: P)">
+            <input type="checkbox" id="quickMarkersChk">
+            <span>Points</span>
+          </label>
+          <button type="button" class="btn btn-xs" id="clearPinsBtn" title="Clear pinned A/B markers (Esc or Right-Click)">Clear Pins</button>
+          <button type="button" class="btn btn-xs" id="resetViewBtn" title="Reset X and Y scales to fit all data (Shortcut: R)">Reset</button>
+        </div>
+      </section>
+
+      <!-- Per-Axis Quick Scaling Bar -->
+      <section class="scaling-bar" id="scalingBar" aria-label="Y-axis scaling controls"></section>
+    </div>
+
+    <!-- Primary Workspace: Canvas + Configurable Sidebar -->
+    <div class="workspace" id="workspace">
+      <main class="chart-stage" id="chartStage">
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="chartCanvas" aria-label="Interactive multi-axis time-series chart"></canvas>
+          <div class="drop-overlay" id="dropOverlay" hidden>
+            <div class="drop-card">
+              <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <strong>Drop your CSV file to plot instantly</strong>
+              <span>100% processed locally in your browser</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overview Sparkline Scrollbar -->
+        <div class="overview-wrap" title="Click or drag on overview to scrub across the full dataset">
+          <span class="overview-label">Overview</span>
+          <canvas id="overviewCanvas" aria-label="Dataset overview scrollbar"></canvas>
+        </div>
+
+        <!-- Point Assist & A/B Pin Readout Bar -->
+        <div class="inspect-bar" id="inspectBar">
+          Point assist: Hover over graph to inspect nearest sample &nbsp;|&nbsp; Left-click to pin Point A &amp; B for Δ &nbsp;|&nbsp; Drag horizontally to zoom X &nbsp;|&nbsp; Scroll over any Y-axis or plot to scale
+        </div>
+
+        <!-- Stats Summary Strip -->
+        <div class="stats-bar" id="statsBar">
+          Ready — open any CSV file or explore a built-in demo dataset.
+        </div>
+
+        <!-- Detailed Window Stats Table (collapsible) -->
+        <details class="stats-drawer" id="statsDrawer">
+          <summary>Window Statistics &amp; A/B Delta Details</summary>
+          <div class="stats-drawer-body" id="statsDrawerBody"></div>
+        </details>
+      </main>
+
+      <!-- Configurable Right Sidebar -->
+      <aside class="sidebar" id="sidebar" aria-label="Chart configuration panel">
+        <div class="sidebar-tabs" role="tablist">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="series">Series</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="axes">Axes &amp; X</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="style">Style &amp; Export</button>
+        </div>
+
+        <!-- Tab 1: Plot / Series Picker & Styling -->
+        <div class="tab-panel active" id="tab-series" role="tabpanel">
+          <div class="panel-actions-row">
+            <button type="button" class="btn btn-xs" id="showAllSeriesBtn">Show All</button>
+            <button type="button" class="btn btn-xs" id="hideAllSeriesBtn">Hide All</button>
+            <button type="button" class="btn btn-xs" id="autoAxesBtn" title="Auto-group series onto independent Y-axes by unit and magnitude">Auto Axes</button>
+          </div>
+          <div id="seriesList" class="series-list"></div>
+        </div>
+
+        <!-- Tab 2: Y-Axes & X-Axis Column Settings -->
+        <div class="tab-panel" id="tab-axes" role="tabpanel">
+          <div class="config-card">
+            <h2 class="card-heading">X-Axis &amp; CSV Parsing</h2>
+            <div class="field-row">
+              <label for="xColSelect">X Column</label>
+              <select id="xColSelect" class="control-select control-select-sm"></select>
+            </div>
+            <div class="field-row">
+              <label for="xModeSelect">X Mode</label>
+              <select id="xModeSelect" class="control-select control-select-sm">
+                <option value="auto">Auto-detect</option>
+                <option value="datetime">Date / Time</option>
+                <option value="numeric">Numeric</option>
+                <option value="row">Row Index</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <label for="delimiterSelect">Delimiter</label>
+              <select id="delimiterSelect" class="control-select control-select-sm">
+                <option value="">Auto</option>
+                <option value=",">Comma (,)</option>
+                <option value=";">Semicolon (;)</option>
+                <option value="&#9;">Tab (\t)</option>
+                <option value="|">Pipe (|)</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-sm btn-block" id="reparseBtn">Apply &amp; Re-parse CSV</button>
+          </div>
+
+          <div id="axesConfigList" class="axes-config-list"></div>
+        </div>
+
+        <!-- Tab 3: Global Style, Colors, Labels & Export -->
+        <div class="tab-panel" id="tab-style" role="tabpanel">
+          <div class="config-card">
+            <h2 class="card-heading">Titles &amp; Theme</h2>
+            <div class="field-col">
+              <label for="chartTitleInput">Chart Title</label>
+              <input type="text" id="chartTitleInput" class="control-input" placeholder="Chart title">
+            </div>
+            <div class="field-col">
+              <label for="chartSubtitleInput">Custom Subtitle (optional)</label>
+              <input type="text" id="chartSubtitleInput" class="control-input" placeholder="Auto time span &amp; sample count">
+            </div>
+            <div class="field-col">
+              <label for="xLabelInput">X-Axis Label Override</label>
+              <input type="text" id="xLabelInput" class="control-input" placeholder="Auto (Time or column name)">
+            </div>
+            <div class="field-row">
+              <label for="chartThemeSelect">Chart Theme</label>
+              <select id="chartThemeSelect" class="control-select control-select-sm">
+                <option value="light">Clean Light</option>
+                <option value="paper">Publication White</option>
+                <option value="dark">Midnight Dark</option>
+                <option value="slate">Nordic Slate</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <label for="legendPosSelect">Legend</label>
+              <select id="legendPosSelect" class="control-select control-select-sm">
+                <option value="top">Top</option>
+                <option value="bottom">Bottom</option>
+                <option value="hidden">Hidden</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="config-card">
+            <h2 class="card-heading">Visual Parameters</h2>
+            <div class="field-row">
+              <label for="fontScaleRange">Font Scale</label>
+              <input type="range" id="fontScaleRange" min="0.8" max="1.35" step="0.05" value="1">
+              <span class="range-val" id="fontScaleVal">1.00×</span>
+            </div>
+            <div class="field-row">
+              <label for="lineWeightRange">Line Weight</label>
+              <input type="range" id="lineWeightRange" min="0.6" max="2.2" step="0.1" value="1">
+              <span class="range-val" id="lineWeightVal">1.0×</span>
+            </div>
+            <label class="check-row"><input type="checkbox" id="minorGridChk" checked> Minor vertical gridlines</label>
+            <label class="check-row"><input type="checkbox" id="bridgeGapsChk"> Bridge missing / NaN gaps</label>
+            <label class="check-row"><input type="checkbox" id="showZeroLinesChk"> Zero reference lines on all axes</label>
+            <label class="check-row"><input type="checkbox" id="showSubtitleChk" checked> Show subtitle metadata</label>
+            <label class="check-row"><input type="checkbox" id="includePinSummaryChk" checked> Embed A/B pin table in PNG export</label>
+          </div>
+
+          <div class="config-card">
+            <h2 class="card-heading">Export &amp; Presets</h2>
+            <div class="btn-grid">
+              <button type="button" class="btn btn-export btn-sm" id="exportPngSideBtn">Download PNG</button>
+              <button type="button" class="btn btn-sm" id="exportSvgSideBtn">Download SVG</button>
+              <button type="button" class="btn btn-sm" id="copyImageBtn">Copy Image</button>
+              <button type="button" class="btn btn-sm" id="exportCsvBtn">Export View CSV</button>
+              <button type="button" class="btn btn-sm" id="savePresetBtn">Save Config JSON</button>
+              <button type="button" class="btn btn-sm" id="loadPresetBtn">Load Config JSON</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- SEO-Friendly Documentation & Guide Section Below the Fold -->
+    <section class="seo-section" aria-labelledby="about-heading">
+      <div class="seo-container">
+        <h2 id="about-heading">Free Online Multi-Axis CSV Plotter</h2>
+        <p class="seo-lead">
+          CSV Studio turns any timestamped or numeric CSV file into an interactive, publication-ready multi-axis chart right inside your browser. Built for engineers, analysts, IoT developers, researchers, and energy monitoring logs — with <strong>zero server uploads</strong> and complete visual control.
+        </p>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <h3>Generic CSV Auto-Detection</h3>
+            <p>Supports comma, semicolon, tab, and pipe delimiters with automatic detection for ISO 8601, <code>YYYY-MM-DD HH:MM:SS</code>, <code>DD/MM/YYYY</code>, <code>MM/DD/YYYY</code>, time-only <code>HH:MM:SS</code>, Unix epoch timestamps, and numeric X-axes.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Up to 4 Independent Y-Axes</h3>
+            <p>Automatically groups columns by unit and magnitude onto independent Y-axes (Left, Right 1, Right 2, Right 3). Switch instantly between <strong>Unified Multi-Axis</strong> overlay and <strong>Stacked Subplots</strong>.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Full Color &amp; Style Control</h3>
+            <p>Customize every series color, line style (solid, dashed, dotted, dash-dot), chart type (line, area, step, scatter), width, fill opacity, markers, moving average overlay, axis colors, log scale, and chart theme.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Interactive A/B Delta Pinning</h3>
+            <p>Hover for a live snapped crosshair readout. Left-click any two points to pin <strong>A</strong> and <strong>B</strong>, measuring exact <strong>Δt</strong> and <strong>Δ(B − A)</strong> across every visible series — and embed the table directly in PNG exports.</p>
+          </article>
+          <article class="feature-card">
+            <h3>High-DPI PNG &amp; Vector SVG</h3>
+            <p>Download crisp charts at 150, 300, 450, or 600 DPI PNG, clean scalable SVG vector files, copy images directly to your clipboard, or export only the currently zoomed CSV window.</p>
+          </article>
+          <article class="feature-card">
+            <h3>100% Private &amp; Client-Side</h3>
+            <p>Your CSV files never leave your computer. Parsing, statistics, downsampling for large datasets, and rendering all execute locally in JavaScript with HTML5 Canvas.</p>
+          </article>
+        </div>
+
+        <div class="seo-split">
+          <div>
+            <h3>Example CSV Format</h3>
+            <p>Any tabular CSV with a time (or numeric) column and one or more numeric columns works out of the box:</p>
+            <pre class="code-sample"><code>timestamp,Temperature (°C),Humidity (%),Pressure (hPa)
+2026-12-20 08:00:00,19.4,68.2,1014.1
+2026-12-20 08:05:00,19.6,67.8,1014.0
+2026-12-20 08:10:00,19.9,67.1,1013.9</code></pre>
+          </div>
+          <div>
+            <h3>Keyboard &amp; Mouse Shortcuts</h3>
+            <ul class="shortcut-list">
+              <li><kbd>Left-Click</kbd> Pin Point A / Point B for Δ and slope/rate</li>
+              <li><kbd>A</kbd> / <kbd>B</kbd> Clear Pin A or Pin B &nbsp;|&nbsp; <kbd>Right-Click</kbd> / <kbd>Esc</kbd> Clear all / close modal</li>
+              <li><kbd>Drag</kbd> horizontally on chart to zoom X &nbsp;|&nbsp; <kbd>Double-Click</kbd> Reset zoom</li>
+              <li><kbd>Scroll</kbd> inside plot to zoom X; scroll over any Y-axis (Y1–Y4) to scale it</li>
+              <li><kbd>←</kbd> / <kbd>→</kbd> Pan backward or forward</li>
+              <li><kbd>G</kbd> Toggle grid &nbsp;|&nbsp; <kbd>P</kbd> Toggle points &nbsp;|&nbsp; <kbd>R</kbd> Reset zoom</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="faq-section" id="faq">
+          <h3>Frequently Asked Questions</h3>
+          <div class="faq-grid">
+            <details class="faq-item" open>
+              <summary>Is my CSV data uploaded to a server?</summary>
+              <p>No. CSV Studio is 100% local — parsing, calculations, and rendering run entirely inside your browser. Your CSV never leaves your device.</p>
+            </details>
+            <details class="faq-item">
+              <summary>What CSV timestamp formats are supported?</summary>
+              <p>ISO 8601, <code>YYYY-MM-DD HH:MM:SS</code>, <code>DD/MM/YYYY</code>, <code>MM/DD/YYYY</code>, time-only <code>HH:MM:SS(.mmm)</code>, Unix epochs (seconds, ms, µs), numeric X values, and row-index fallback.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Can I plot columns with different units and scales?</summary>
+              <p>Yes. Assign any column to Y1–Y4 in Unified multi-axis overlay mode or Stacked subplot mode. Each axis supports custom labels, units, colors, linear/log10 scale, and manual min/max bounds.</p>
+            </details>
+            <details class="faq-item">
+              <summary>How do I measure duration, delta, and rate of change?</summary>
+              <p>Left-click two points on the graph to pin A and B. The readout bar, stats drawer, and exported PNG/SVG summary table show exact Δt, ΔY, and slope/rate of change per visible series.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="hubFooterMount"></div>
+  </div>
+
+  <!-- Paste CSV Modal -->
+  <div class="modal-backdrop" id="pasteModal" hidden role="dialog" aria-modal="true" aria-labelledby="pasteModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="pasteModalTitle">Paste CSV Data</h2>
+        <button type="button" class="btn btn-icon" id="closePasteModalBtn" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <label for="pasteCsvTextarea" class="sr-only">CSV text</label>
+        <textarea id="pasteCsvTextarea" class="paste-textarea" placeholder="timestamp,voltage_v,current_a,power_w&#10;2026-12-20 10:00:00,51.2,12.4,634.9&#10;2026-12-20 10:00:05,51.3,12.1,620.7"></textarea>
+        <p class="modal-hint">Supports comma, semicolon, tab, or pipe delimiters. First non-comment row should contain headers.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="cancelPasteBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="submitPasteBtn">Plot CSV Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

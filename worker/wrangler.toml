@@ -1,0 +1,27 @@
+name = "tool-chest-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Comma-separated list of permitted browser origins for CORS (avoid "*" in production).
+ALLOWED_ORIGINS = "https://sreeharijp.github.io,http://localhost:8000,http://127.0.0.1:8000"
+RATE_LIMIT_PER_MIN = "60"
+
+# Set secrets via Wrangler CLI (never commit real API keys or your Gmail here):
+#   wrangler secret put API_KEYS               # e.g. "tc_live_abc,tc_live_xyz"
+#   wrangler secret put FEEDBACK_TO_EMAIL      # Your Tool Chest Gmail address
+#   wrangler secret put RESEND_API_KEY         # Free Resend API key to deliver to Gmail
+#   wrangler secret put FEEDBACK_FROM_EMAIL    # Verified sender, e.g. "Tool Chest <feedback@yourdomain.com>"
+#   wrangler secret put FEEDBACK_WEBHOOK_URL   # Alternative: Google Apps Script / Formspree relay URL
+#   wrangler secret put TURNSTILE_SECRET_KEY   # Cloudflare Turnstile secret (strongly recommended!)
+#   wrangler secret put WEBHOOK_SECRET         # Razorpay / MoR webhook signing secret
+#
+# Optional KV/D1 bindings for production key lookup & metering:
+# [[kv_namespaces]]
+# binding = "API_KEYS_KV"
+# id = "replace-with-kv-namespace-id"
+#
+# [[d1_databases]]
+# binding = "USAGE_DB"
+# database_name = "tools-hub-usage"
+# database_id = "replace-with-d1-database-id"

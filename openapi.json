@@ -1,0 +1,155 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Tool Chest API",
+    "version": "1.0.0",
+    "description": "Stateless JSON API running on Cloudflare Workers for CSV analysis and solar shadow calculation."
+  },
+  "servers": [
+    {
+      "url": "https://your-worker.your-subdomain.workers.dev",
+      "description": "Replace with your deployed Cloudflare Worker URL"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "API Key"
+      }
+    },
+    "headers": {
+      "X-RateLimit-Limit": {
+        "description": "Maximum requests permitted per minute for this API key",
+        "schema": { "type": "integer" }
+      },
+      "X-RateLimit-Remaining": {
+        "description": "Remaining requests in the current window",
+        "schema": { "type": "integer" }
+      },
+      "X-Credits-Used": {
+        "description": "Metered units charged for this call",
+        "schema": { "type": "integer" }
+      }
+    }
+  },
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "summary": "Edge API health check",
+        "operationId": "healthCheck",
+        "responses": {
+          "200": {
+            "description": "Service healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "service": { "type": "string" },
+                    "version": { "type": "string" },
+                    "timestamp": { "type": "string", "format": "date-time" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/solar-shadow": {
+      "post": {
+        "summary": "Compute solar altitude, azimuth, sunrise/sunset, and shadow length",
+        "operationId": "solarShadow",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["latitudeDeg", "dayOfYear", "solarHour", "obstacleHeightM"],
+                "properties": {
+                  "latitudeDeg": { "type": "number", "minimum": -89.9, "maximum": 89.9 },
+                  "dayOfYear": { "type": "integer", "minimum": 1, "maximum": 365 },
+                  "solarHour": { "type": "number", "minimum": 0, "maximum": 24 },
+                  "obstacleHeightM": { "type": "number", "minimum": 0 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Solar position angles, daylight window, and obstacle shadow metrics" },
+          "400": { "description": "Invalid numeric input" },
+          "401": { "description": "Missing or invalid Bearer API key" }
+        }
+      }
+    },
+    "/v1/timeseries/analyze": {
+      "post": {
+        "summary": "Compute statistics, moving averages, and min/max peaks on time-series data",
+        "operationId": "timeseriesAnalyze",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["series"],
+                "properties": {
+                  "timestamps": { "type": "array", "items": { "type": "string" } },
+                  "series": {
+                    "type": "object",
+                    "additionalProperties": { "type": "array", "items": { "type": ["number", "null"] } }
+                  },
+                  "movingAverageWindow": { "type": "integer", "minimum": 0, "maximum": 500, "default": 0 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Summary statistics (min, max, mean, std, delta) and optional SMA series" },
+          "400": { "description": "Missing or invalid series arrays" },
+          "401": { "description": "Missing or invalid Bearer API key" }
+        }
+      }
+    },
+    "/v1/feedback": {
+      "post": {
+        "summary": "Anti-spam feedback relay forwarded privately to the Tool Chest inbox",
+        "operationId": "submitFeedback",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["message", "elapsedMs"],
+                "properties": {
+                  "category": { "type": "string", "enum": ["general", "csv-studio", "solar-shadow", "bug", "feature"] },
+                  "replyEmail": { "type": ["string", "null"], "format": "email" },
+                  "message": { "type": "string", "minLength": 10, "maxLength": 2000 },
+                  "elapsedMs": { "type": "number", "minimum": 3000 },
+                  "company": { "type": "string", "description": "Honeypot field — must stay empty" },
+                  "turnstileToken": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Feedback accepted/delivered" },
+          "400": { "description": "Validation failed (length, links, speed, or email)" },
+          "403": { "description": "Origin blocked or Turnstile verification failed" },
+          "429": { "description": "Rate limit exceeded" },
+          "503": { "description": "Delivery secret not configured yet" }
+        }
+      }
+    }
+  }
+}

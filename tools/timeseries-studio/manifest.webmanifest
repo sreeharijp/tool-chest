@@ -1,0 +1,17 @@
+{
+  "name": "CSV Studio — Tool Chest",
+  "short_name": "CSV Studio",
+  "description": "Free, privacy-first online tool to visualize, configure, inspect, and export multi-axis time-series CSV data directly in your browser.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#e9edf1",
+  "theme_color": "#1f3b57",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

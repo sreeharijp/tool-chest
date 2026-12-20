@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" data-hub-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tool Chest — Free Local Tools &amp; Edge API</title>
+  <meta name="description" content="Tool Chest is a set of tools I cocreated with Gemini for my personal use, shared for anyone who finds it useful. Free local CSV Studio plotter and Solar Shadow calculator.">
+  <meta name="keywords" content="tool chest, csv studio, solar shadow calculator, free browser tools, cloudflare workers json api">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#4f46e5">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tool Chest">
+  <meta property="og:title" content="Tool Chest — CSV Studio, Solar Shadow &amp; Feedback">
+  <meta property="og:description" content="A set of tools I cocreated with Gemini for my personal use, shared for anyone who finds it useful. 100% local in your browser.">
+  <meta property="og:image" content="og-image.svg">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Tool Chest">
+  <meta name="twitter:description" content="A set of tools I cocreated with Gemini for my personal use, shared for anyone who finds it useful.">
+  <meta name="twitter:image" content="og-image.svg">
+
+  <link rel="canonical" href="https://sreeharijp.github.io/tool-chest/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/hub.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Tool Chest",
+    "description": "A set of tools I cocreated with Gemini for my personal use, shared for anyone who finds it useful.",
+    "url": "https://sreeharijp.github.io/tool-chest/"
+  }
+  </script>
+</head>
+<body class="hub-body">
+  <div id="hubNavMount"></div>
+
+  <main class="hub-container">
+    <!-- Title + About directly below -->
+    <section class="hub-hero">
+      <div class="hub-hero-brand">
+        <img src="favicon.svg" alt="" class="hub-hero-logo">
+        <h1>Tool Chest</h1>
+      </div>
+      <p class="hub-about-lead">
+        A set of tools I cocreated with Gemini for my personal use, shared for anyone who finds it useful.
+        Everything runs <strong>100% locally</strong> in your browser — zero uploads.
+      </p>
+      <p class="hub-trademark-note">
+        © 2026 Tool Chest. Gemini™ is a trademark of Google LLC. Cloudflare Workers, GitHub Pages, Resend, and other names are trademarks of their respective owners. Independent project, not affiliated with or endorsed by Google LLC.
+      </p>
+    </section>
+
+    <!-- Tools Grid: CSV Studio & Solar Shadow -->
+    <section class="hub-trio-grid" aria-label="Tool Chest tools">
+      <article class="hub-feature-card hub-card-csv">
+        <div class="hub-icon-tile" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
+        </div>
+        <h2>CSV Studio</h2>
+        <p>Multi-axis time-series CSV plotter with up to 4 Y-axes, Unified &amp; Stacked layouts, hover tooltips, A/B delta &amp; slope pinning, 4 themes, and high-DPI PNG/SVG export.</p>
+        <span class="hub-feature-pill">100% Local • Zero Uploads</span>
+        <a class="hub-cta" href="tools/timeseries-studio/">Open CSV Studio →</a>
+      </article>
+
+      <article class="hub-feature-card hub-card-solar">
+        <div class="hub-icon-tile" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </div>
+        <h2>Solar Shadow</h2>
+        <p>Calculate solar altitude, azimuth, declination, sunrise/sunset, and obstacle shadow length &amp; bearing with an interactive sun-ray diagram and hourly profile table.</p>
+        <span class="hub-feature-pill">100% Local • Zero Uploads</span>
+        <a class="hub-cta" href="tools/solar-shadow/">Open Solar Shadow →</a>
+      </article>
+    </section>
+
+    <!-- Feedback Form -->
+    <section id="feedback" class="hub-feedback-section" aria-labelledby="feedbackHeading">
+      <h2 id="feedbackHeading">Send Feedback</h2>
+      <p class="hub-feedback-intro">
+        Messages are delivered privately to the Tool Chest inbox with honeypot, timing, link-cap, and IP rate-limit protection (plus optional Cloudflare Turnstile).
+      </p>
+
+      <!-- Set data-worker-url="https://tool-chest-api.<subdomain>.workers.dev" once deployed -->
+      <form id="hubFeedbackForm" class="hub-feedback-form" data-worker-url="" novalidate>
+        <div class="hub-field-row">
+          <div class="hub-field">
+            <label for="fbCategory">Topic</label>
+            <select id="fbCategory" class="hub-select">
+              <option value="general">General Feedback</option>
+              <option value="csv-studio">CSV Studio</option>
+              <option value="solar-shadow">Solar Shadow</option>
+              <option value="bug">Bug Report</option>
+              <option value="feature">Feature Request</option>
+            </select>
+          </div>
+          <div class="hub-field">
+            <label for="fbEmail">Reply Email (optional)</label>
+            <input id="fbEmail" type="email" class="hub-input" maxlength="120" placeholder="you@example.com (only if you want a reply)" autocomplete="email">
+          </div>
+        </div>
+
+        <div class="hub-field">
+          <label for="fbMessage">Message <span id="fbCharCount" class="hub-feedback-meta">0 / 2000</span></label>
+          <textarea id="fbMessage" class="hub-textarea" rows="4" minlength="10" maxlength="2000" required placeholder="Share a bug report, feature idea, or quick note…"></textarea>
+        </div>
+
+        <!-- Anti-spam honeypot -->
+        <div class="hub-hp" aria-hidden="true">
+          <label for="fbCompany">Leave this field empty</label>
+          <input id="fbCompany" name="company" type="text" tabindex="-1" autocomplete="off">
+        </div>
+
+        <!-- Optional Cloudflare Turnstile widget
+        <div class="cf-turnstile" data-sitekey="YOUR_TURNSTILE_SITE_KEY"></div>
+        -->
+
+        <div class="hub-feedback-actions">
+          <button id="fbSubmitBtn" type="submit" class="hub-btn hub-btn-primary">Send Feedback</button>
+          <span id="fbStatus" class="hub-status-badge hub-status-idle" role="status" aria-live="polite" hidden></span>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <div id="hubFooterMount"></div>
+
+  <script type="module">
+    import { mountHubChrome } from './assets/hub.js';
+    import { mountFeedbackForm } from './assets/feedback.js';
+    mountHubChrome({ root: '.', active: 'hub', includeApiBar: true });
+    mountFeedbackForm('hubFeedbackForm');
+  </script>
+</body>
+</html>

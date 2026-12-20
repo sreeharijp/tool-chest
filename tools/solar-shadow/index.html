@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" data-hub-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solar Altitude &amp; Shadow Length Calculator | Tool Chest</title>
+  <meta name="description" content="Calculate solar declination, altitude, azimuth, sunrise/sunset hours, and obstacle shadow length and bearing from latitude, day-of-year, solar hour, and height. 100% local with interactive sun diagram.">
+  <meta name="robots" content="index, follow">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../assets/hub.css">
+</head>
+<body class="hub-body">
+  <div id="hubNavMount"></div>
+
+  <main class="hub-container tool-main">
+    <div class="tool-header">
+      <h1>Solar Altitude &amp; Shadow Length Calculator</h1>
+      <p>
+        Solar position geometry for PV panel row spacing, shading studies, and architectural siting. Computes declination, hour angle, altitude, azimuth, sunrise/sunset, and obstacle shadow length &amp; bearing.
+        <strong style="color:var(--hub-ok)">100% Local — Zero Uploads.</strong>
+      </p>
+    </div>
+
+    <div class="tool-grid">
+      <section class="tool-panel">
+        <h2>Inputs</h2>
+        <div class="hub-field-row">
+          <div class="hub-field">
+            <label for="latInput">Latitude (°N positive, °S negative)</label>
+            <input type="number" id="latInput" class="hub-input" min="-89" max="89" step="0.1" value="12.97">
+          </div>
+          <div class="hub-field">
+            <label for="doyInput">Day of Year (1–365)</label>
+            <input type="number" id="doyInput" class="hub-input" min="1" max="365" step="1" value="172">
+          </div>
+        </div>
+
+        <div class="hub-field-row">
+          <div class="hub-field">
+            <label for="hourInput">Solar Hour (0–24)</label>
+            <input type="number" id="hourInput" class="hub-input" min="0" max="24" step="0.25" value="10.5">
+          </div>
+          <div class="hub-field">
+            <label for="heightInput">Obstacle Height (m)</label>
+            <input type="number" id="heightInput" class="hub-input" min="0.1" step="0.1" value="3.5">
+          </div>
+        </div>
+
+        <div class="hub-field">
+          <label for="hourSlider">Scrub Solar Hour: <span id="hourSliderLbl">10:30</span></label>
+          <input type="range" id="hourSlider" min="0" max="24" step="0.25" value="10.5" style="width:100%;accent-color:var(--hub-accent)">
+        </div>
+
+        <div class="hub-chip-row" style="margin-bottom:12px">
+          <button type="button" class="hub-chip" data-doy="80">Vernal Equinox (80)</button>
+          <button type="button" class="hub-chip" data-doy="172">Summer Solstice (172)</button>
+          <button type="button" class="hub-chip" data-doy="266">Autumn Equinox (266)</button>
+          <button type="button" class="hub-chip" data-doy="355">Winter Solstice (355)</button>
+        </div>
+
+        <button type="button" class="hub-btn" id="callApiBtn">Test via API</button>
+
+        <h2 style="margin-top:16px">Hourly Shadow Profile</h2>
+        <div class="hub-table-wrap" style="max-height:240px;overflow-y:auto">
+          <table class="hub-table" id="hourlyTable">
+            <thead>
+              <tr><th>Hour</th><th>Altitude</th><th>Azimuth</th><th>Shadow (m)</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="tool-panel">
+        <h2>Solar Geometry &amp; Diagram</h2>
+        <div id="kpiGrid" class="hub-kpi-grid"></div>
+        <canvas id="solarCanvas" class="hub-canvas" width="520" height="320" aria-label="Sun altitude and obstacle shadow diagram"></canvas>
+        <div id="detailNotice" class="hub-notice"></div>
+
+        <div id="apiResponseWrap" hidden style="margin-top:14px">
+          <h2>Worker API Response</h2>
+          <pre id="apiResponsePre" class="hub-pre"></pre>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="hubFooterMount"></div>
+
+  <script type="module" src="./tool.js"></script>
+</body>
+</html>
